@@ -1,0 +1,7 @@
+# Money assumptions. The dataset contains NONE of these: they are illustrative, not Hillstrom's.
+cost_per_email: 0.01      # dollars per email sent (send cost only; no design cost, no unsubscribe cost)
+gross_margin: 0.40        # share of incremental spend kept after cost of goods
+
+sensitivity:
+  cost_per_email: [0.005, 0.01, 0.05, 0.10, 0.25]   # high values stand in for list fatigue and unsubscribes
+  gross_margin: [0.20, 0.30, 0.40, 0.50, 0.60]

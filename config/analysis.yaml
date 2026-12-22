@@ -1,0 +1,23 @@
+# Statistical choices, written down before looking at outcomes by arm.
+seed: 20080320            # date of the original challenge post
+alpha: 0.05
+power: 0.80
+metrics: [visit, conversion, spend]   # spend is the decision metric
+
+srm_alpha: 0.001          # strict, because a false alarm here throws away a whole test
+smd_threshold: 0.10
+
+# Smaller effects we might care about, in metric units, for the sample size question
+target_effects: {visit: 0.005, conversion: 0.001, spend: 0.25}
+
+bootstrap_reps: 10000
+
+peeking:
+  looks: [1, 2, 5, 10, 20]
+  simulations: 4000
+  planned_looks: 10       # used for the group-sequential boundary
+
+uplift:
+  test_size: 0.5
+  target_fraction: 0.5    # "top segment" policy: email the top half by predicted uplift
+  repeats: 20             # extra random splits, to show how much results move

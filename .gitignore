@@ -1,0 +1,9 @@
+data/
+.venv/
+.planning/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+STUDY_GUIDE.md
