@@ -149,7 +149,7 @@ def policies() -> None:
            xlabel="Profit per 1,000 customers vs no e-mail, dollars, 95% CI\n(held-out half of the main split)")
     ax.set_yticklabels(df["policy"], color=INK)
     ax.grid(axis="x", color=GRID)
-    save(fig, "06_profit_by_policy", "Mailing only the model's top half gives up profit, because e-mail is cheap")
+    save(fig, "06_profit_by_policy", "Targeting the top half was profitable, but earned less than e-mailing everyone")
 
 
 def main() -> None:

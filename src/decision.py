@@ -69,9 +69,10 @@ def compare_policies(df: pd.DataFrame, rows, scores, fraction: float, margin: fl
             table.append(row)
     table = pd.DataFrame(table)
     main_split = table[table["split"] == 0].drop(columns="split").set_index("policy")
-    repeats = table[table["split"] > 0].groupby("policy")["vs_mens_all_profit"]
-    main_split["repeat_median_vs_mens_all"] = repeats.median()
-    main_split["repeats_beating_mens_all"] = repeats.apply(lambda x: (x > 0).mean())
+    repeats = table[table["split"] > 0].groupby("policy")
+    main_split["repeat_median_vs_none"] = repeats["vs_none_profit"].median()
+    main_split["repeat_median_vs_mens_all"] = repeats["vs_mens_all_profit"].median()
+    main_split["repeats_beating_mens_all"] = repeats["vs_mens_all_profit"].apply(lambda x: (x > 0).mean())
     return main_split.reset_index()
 
 
