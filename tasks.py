@@ -4,6 +4,7 @@ setup     create .venv and install requirements
 data      download the Hillstrom CSV into data/raw and validate it
 analyze   design checks, effects, peeking, uplift, decision (writes reports/*.csv)
 figures   draw reports/figures/*.png from the CSVs
+notebook  re-execute notebooks/walkthrough.ipynb (after all)
 test      ruff + pytest
 all       data, analyze, figures
 """
@@ -31,6 +32,8 @@ STEPS = {
     "data": [["src.data"]],
     "analyze": [["src.design"], ["src.effects"], ["src.peeking"], ["src.uplift"], ["src.decision"]],
     "figures": [["src.figures"]],
+    # Not "jupyter nbconvert": that launches the first jupyter-nbconvert on PATH, which may be outside .venv
+    "notebook": [["nbconvert", "--to", "notebook", "--execute", "--inplace", "notebooks/walkthrough.ipynb"]],
     "test": [["ruff", "check", "."], ["pytest", "-q"]],
 }
 STEPS["all"] = STEPS["data"] + STEPS["analyze"] + STEPS["figures"]
