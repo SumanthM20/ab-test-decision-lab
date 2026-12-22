@@ -5,8 +5,8 @@ randomized experiment on 64,000 customers and ends with a recommendation in doll
 
 **Result: ship the Mens e-mail to everyone.** It raised spend by **$0.77 per customer** over two weeks (95% CI $0.49
 to $1.05). At an assumed 40% margin and $0.01 per e-mail, that is **$298 of incremental profit per 1,000 customers**
-(95% CI $184 to $412). Targeting only the top half chosen by an uplift model *lost* money compared with mailing
-everyone. The margin and cost are my assumptions, because the dataset contains neither.
+(95% CI $184 to $412). Targeting only the top half chosen by an uplift model was also profitable, but earned less than
+mailing everyone. The margin and cost are my assumptions, because the dataset contains neither.
 
 ![Profit by policy](reports/figures/06_profit_by_policy.png)
 
@@ -25,12 +25,17 @@ About 21,300 customers per arm. Differences are against no e-mail, with 95% CIs.
 
 All six effects survive a Holm correction. The largest adjusted p-value is 0.001, for Womens spend.
 
+**The lift came from more buyers, not bigger orders.** Average spend per buyer was about $114 for control and $114 for
+Mens, while the number of buyers rose from 122 to 267. Womens had 189 buyers at about $122 each. This comparison is
+descriptive, because the e-mail affects who buys.
+
 ![Main effects](reports/figures/01_main_effects.png)
 
 | Question | Finding |
 |---|---|
 | Was the test set up properly? | Yes. Sample ratio p = 0.90; largest standardized mean difference 0.014 |
-| What could it detect? | At 80% power: 0.84 pp on visit, 0.20 pp on conversion, $0.31 on spend |
+| What was it planned to detect? | Planning figure at 80% power, control variance only: 0.84 pp visit, 0.20 pp conversion, $0.31 spend |
+| What could it actually detect? | From the actual standard errors: Mens 0.95 pp, 0.26 pp, $0.41; Womens 0.91 pp, 0.23 pp, $0.37 |
 | Mens vs Womens? | Mens is ahead by $0.35 per customer (0.03 to 0.66), p = 0.03, not corrected for multiple tests |
 | Did CUPED help? | Barely. It removed 0.04% of spend variance; regression on all covariates removed 0.25% |
 | How bad is peeking? | In simulated A/A tests, 10 looks gave 19.7% false positives. An O'Brien-Fleming boundary gave 4.9% |
@@ -40,18 +45,22 @@ All six effects survive a Holm correction. The largest adjusted p-value is 0.001
 ### Policies in dollars
 Held-out half of the customers, profit per 1,000 customers.
 
-| Policy | vs no e-mail | vs Mens to everyone | Beat "Mens to everyone" in 20 other splits |
-|---|---|---|---|
-| **Mens to everyone** | **$318 (157 to 478)** | | |
-| Womens to everyone | $157 (16 to 298) | -$161 (-341 to 20) | 0% |
-| Mens to top 50%, spend model (primary) | $149 (50 to 249) | -$168 (-294 to -42) | 0% |
-| Mens to top 50%, visit model | $222 (102 to 342) | -$95 (-201 to 11) | 0% |
-| Best e-mail per customer, spend model | $297 (137 to 457) | -$22 (-133 to 89) | 35% |
-| Best e-mail per customer, visit model | $358 (193 to 523) | +$42 (-38 to 122) | 30% |
+| Policy | vs no e-mail (95% CI) | Median of 20 other splits | vs Mens to everyone (95% CI) | Median of 20 other splits | Splits ahead |
+|---|---|---|---|---|---|
+| **Mens to everyone** | **$318 (157 to 478)** | $297 | | | |
+| Womens to everyone | $157 (16 to 298) | $146 | -$161 (-341 to 20) | -$157 | 0 of 20 |
+| Mens to top 50%, spend model (primary) | $149 (50 to 249) | $154 | -$168 (-294 to -42) | -$147 | 0 of 20 |
+| Mens to top 50%, visit model | $222 (102 to 342) | $140 | -$95 (-201 to 11) | -$147 | 0 of 20 |
+| Best e-mail per customer, spend model | $297 (137 to 457) | $269 | -$22 (-133 to 89) | -$35 | 7 of 20 |
+| Best e-mail per customer, visit model | $358 (193 to 523) | $290 | +$42 (-38 to 122) | -$8 | 6 of 20 |
+
+**Both top-half policies made money, but earned less than e-mailing everyone.** For the spend model the interval for the
+gap excludes zero. For the visit model it just includes zero in the main split, but its median gap over the other splits
+is the same -$147. That is close to what mailing a random half would give up.
 
 "Mens to everyone" is $318 here and $298 above because this table uses half the data. The last row has the highest
-estimate, but its gain over the simple policy is not distinguishable from zero, and it lost in 70% of the other
-splits. The splits reuse the same customers, so they show how stable a result is and are not independent evidence.
+estimate, but its gain over the simple policy is not distinguishable from zero, and it fell behind in 14 of the 20
+other splits. The splits reuse the same customers, so they show how stable a result is and are not independent evidence.
 
 ### Sensitivity: Mens to everyone, profit per 1,000 customers
 

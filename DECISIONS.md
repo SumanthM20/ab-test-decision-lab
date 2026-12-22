@@ -30,12 +30,18 @@ explained in plain English at the end.
   produces false alarms. SMD measures the size of the gap. Below 0.1 is the usual rule; the largest here is 0.014.
 - **What could go wrong:** SMD only covers what we measured. Randomization is what protects the rest.
 
-### 5. Power from control-arm variance only
-- **Alternatives:** use the observed effect ("post-hoc power").
-- **Why:** post-hoc power only restates the p-value. The minimum detectable effect uses no treatment outcomes, so it
-  could have been computed before the test.
-- **Tradeoff:** it assumes equal variance in both arms. Spend varies more in the Mens arm (SD 17.8 vs 11.6), so the
-  true detectable effect on spend is larger than the $0.31 shown.
+### 5. Two minimum detectable effects (MDE): planning and actual
+- **Alternatives:** the planning figure alone; power computed from the observed effect ("post-hoc power").
+- **Planning figure:** $0.31 on spend. It uses only the control arm's variance and assumes both arms share it, which is
+  all anyone would know before a test. The sample sizes for smaller targets are planning figures too.
+- **Actual figure:** $0.41 for Mens and $0.37 for Womens, from the standard errors of the finished test. It is larger
+  because the e-mails created more buyers, which raised the spread of spend (SD 17.8 for Mens, 15.1 for Womens, 11.6
+  for control).
+- **Why both:** the planning figure alone made the test look about 23% more sensitive on Mens spend than it was.
+- **This is not post-hoc power.** It uses the observed variance, not the observed effect. Post-hoc power only restates
+  the p-value.
+- **What could go wrong:** both figures use alpha 0.05 for one test. The strictest Holm step needs a larger effect. The
+  Womens spend effect ($0.42) is only a little above its MDE, so a repeat test could easily miss it.
 
 ## Main effects
 
@@ -145,7 +151,10 @@ explained in plain English at the end.
 
 ### 19. Spend model is primary for targeting
 - **Alternatives:** the visit model, which has a stronger signal.
-- **Why:** profit comes from spend, and visits need not turn into purchases. The visit model is shown for comparison.
+- **Why:** profit comes from spend, and visits need not turn into purchases. The visit model is reported beside it.
+- **What happened:** both top-half policies made money but earned less than e-mailing everyone. The gap per 1,000
+  customers was -$168 (-294 to -42) for the spend model and -$95 (-201 to 11) for the visit model. The median gap over 20
+  other splits was -$147 for both, so the visit model's better main split was mostly luck.
 
 ### 20. Policies are compared only where they differ
 - **Why:** "top half" and "everyone" treat the top half the same, so that half adds no uncertainty to the comparison.
@@ -174,7 +183,10 @@ explained in plain English at the end.
 - **The test was fair.** Groups were equal in size and similar before the e-mail.
 - **Both e-mails worked, and Mens worked better.** For every 1,000 customers, Mens brought about 77 more visitors and
   7 more buyers. Womens brought 45 and 3.
-- **The gain comes from more buyers, not bigger orders.** Buyers spent about $114 in both the control and Mens arms.
+- **The gain comes from more buyers, not bigger orders.** Average spend per buyer was about $114 for control and $114 for
+  Mens, while buyers rose from 122 to 267. It was about $122 for Womens. This is descriptive, because the e-mail affects
+  who buys. The median Mens buyer spent less ($67 vs $88), so the mix of orders may have shifted even though the average
+  did not.
 - **CUPED is not magic.** It helps when past behavior predicts the outcome. Here it does not.
 - **Looking early is expensive.** Check 10 times and stop at the first p < 0.05, and one useless change in five looks
   like a winner.
