@@ -1,0 +1,11 @@
+check,passed
+no missing values,True
+only the three known arms,True
+flags are 0/1,True
+recency is 1 to 12 months,True
+history is positive,True
+history agrees with history_segment,True
+every customer bought mens or womens,True
+spend is never negative,True
+spend > 0 exactly when converted,True
+every conversion has a visit,True
