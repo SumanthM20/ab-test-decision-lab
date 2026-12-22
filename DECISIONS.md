@@ -37,7 +37,7 @@ explained in plain English at the end.
 - **Actual figure:** $0.41 for Mens and $0.37 for Womens, from the standard errors of the finished test. It is larger
   because the e-mails created more buyers, which raised the spread of spend (SD 17.8 for Mens, 15.1 for Womens, 11.6
   for control).
-- **Why both:** the planning figure alone made the test look about 23% more sensitive on Mens spend than it was.
+- **Why both:** the planning figure alone understates the smallest detectable Mens spend effect by about 23%.
 - **This is not post-hoc power.** It uses the observed variance, not the observed effect. Post-hoc power only restates
   the p-value.
 - **What could go wrong:** both figures use alpha 0.05 for one test. The strictest Holm step needs a larger effect. The
