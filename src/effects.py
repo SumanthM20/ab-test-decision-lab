@@ -70,6 +70,14 @@ def spend_breakdown(df: pd.DataFrame) -> pd.DataFrame:
                          "spend_per_customer": df.groupby("arm")["spend"].mean()})
 
 
+def spend_caps(df: pd.DataFrame, caps=(100, 200, 300)) -> pd.DataFrame:
+    """Robustness: does the spend effect depend on a few very large orders? Cap each customer's spend and redo."""
+    return pd.DataFrame([{"cap": cap, "treatment": arm,
+                          **welch(df.loc[df["arm"] == arm, "spend"].clip(upper=cap),
+                                  df.loc[df["arm"] == "control", "spend"].clip(upper=cap))}
+                         for cap in caps for arm in TREATMENTS])
+
+
 # --- variance reduction -----------------------------------------------------------------------------
 
 def cuped(y, x) -> np.ndarray:
@@ -148,6 +156,7 @@ def main() -> None:
     cfg, df = config(), load()
     effects = main_effects(df, cfg)
     outputs = {"effects": effects, "spend_breakdown": spend_breakdown(df).reset_index(),
+               "spend_caps": spend_caps(df),
                "variance_reduction": variance_reduction(df, cfg), "corrections": corrections(effects, cfg["alpha"])}
     for name, table in outputs.items():
         table.to_csv(REPORTS / f"{name}.csv", index=False)
