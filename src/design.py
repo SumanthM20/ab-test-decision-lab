@@ -32,22 +32,30 @@ def balance_table(df: pd.DataFrame) -> pd.DataFrame:
     return table.rename_axis("covariate")
 
 
-def _z_sum(alpha: float, power: float) -> float:
+def z_sum(alpha: float, power: float) -> float:
     return stats.norm.ppf(1 - alpha / 2) + stats.norm.ppf(power)
 
 
 def mde(sd: float, n_per_arm: float, alpha: float = 0.05, power: float = 0.80) -> float:
     """Smallest true difference in means detected with the given power (two-sided, equal arms)."""
-    return _z_sum(alpha, power) * sd * np.sqrt(2 / n_per_arm)
+    return z_sum(alpha, power) * sd * np.sqrt(2 / n_per_arm)
+
+
+def mde_from_se(se: float, alpha: float = 0.05, power: float = 0.80) -> float:
+    """Same quantity from a standard error, so each arm keeps its own variance and size."""
+    return z_sum(alpha, power) * se
 
 
 def sample_size(sd: float, effect: float, alpha: float = 0.05, power: float = 0.80) -> int:
     """Customers needed per arm to detect `effect`. Inverse of mde()."""
-    return int(np.ceil(2 * (_z_sum(alpha, power) * sd / effect) ** 2))
+    return int(np.ceil(2 * (z_sum(alpha, power) * sd / effect) ** 2))
 
 
 def power_table(df: pd.DataFrame, cfg: dict, breakeven_spend: float) -> pd.DataFrame:
-    """Uses control-arm mean and SD only, so it does not peek at the treatment effect."""
+    """Planning figures: both arms are assumed to have the control arm's SD, as they would be before a test.
+
+    effects.csv holds the MDE from the actual standard errors, which is larger where treatment raised the variance.
+    """
     control = df[df["arm"] == "control"]
     n = df["arm"].value_counts().min()
     strict = cfg["alpha"] / (len(cfg["metrics"]) * len(TREATMENTS))
@@ -61,9 +69,9 @@ def power_table(df: pd.DataFrame, cfg: dict, breakeven_spend: float) -> pd.DataF
             "control_mean": mean,
             "control_sd": sd,
             "n_per_arm": n,
-            "mde": mde(sd, n, cfg["alpha"], cfg["power"]),
-            "mde_relative": mde(sd, n, cfg["alpha"], cfg["power"]) / mean,
-            "mde_strictest_holm_step": mde(sd, n, strict, cfg["power"]),
+            "planning_mde": mde(sd, n, cfg["alpha"], cfg["power"]),
+            "planning_mde_relative": mde(sd, n, cfg["alpha"], cfg["power"]) / mean,
+            "planning_mde_strictest_holm_step": mde(sd, n, strict, cfg["power"]),
             "target": label,
             "target_effect": target,
             "n_per_arm_for_target": sample_size(sd, target, cfg["alpha"], cfg["power"]),

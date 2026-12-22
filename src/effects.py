@@ -6,6 +6,7 @@ import statsmodels.api as sm
 from scipy import stats
 
 from src.data import COVARIATES, REPORTS, TREATMENTS, config, load
+from src.design import mde_from_se
 
 
 def welch(treated, control, alpha: float = 0.05) -> dict:
@@ -55,9 +56,11 @@ def main_effects(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     for a, b in [("mens", "control"), ("womens", "control"), ("mens", "womens")]:
         for metric in cfg["metrics"]:
             t, c = df.loc[df["arm"] == a, metric], df.loc[df["arm"] == b, metric]
+            result = welch(t, c, cfg["alpha"])
             rows.append({"treatment": a, "baseline": b, "metric": metric,
                          "treated_mean": t.mean(), "baseline_mean": c.mean(),
-                         **welch(t, c, cfg["alpha"]), **relative_lift(t, c, cfg["alpha"]),
+                         **result, "mde_actual_se": mde_from_se(result["se"], cfg["alpha"], cfg["power"]),
+                         **relative_lift(t, c, cfg["alpha"]),
                          **bootstrap_ci(t, c, cfg["bootstrap_reps"], rng, cfg["alpha"])})
     return pd.DataFrame(rows)
 
