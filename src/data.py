@@ -75,6 +75,7 @@ def prepare(df: pd.DataFrame) -> pd.DataFrame:
         seg_newbie=df["newbie"].map({0: "existing", 1: "new"}),
         seg_channel=df["channel"],
         seg_history=pd.cut(df["history"], [0, 100, 350, np.inf], labels=["<$100", "$100-350", ">$350"]).astype(str),
+        seg_bought=np.select([df["womens"] == 0, df["mens"] == 0], ["mens only", "womens only"], "both"),
         seg_recency=pd.cut(df["recency"], [0, 4, 8, 12], labels=["1-4 mo", "5-8 mo", "9-12 mo"]).astype(str),
     )
 
