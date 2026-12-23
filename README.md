@@ -36,6 +36,7 @@ descriptive, because the e-mail affects who buys.
 | Was the test set up properly? | Yes. Sample ratio p = 0.90; largest standardized mean difference 0.014 |
 | What was it planned to detect? | Planning figure at 80% power, control variance only: 0.84 pp visit, 0.20 pp conversion, $0.31 spend |
 | What could it actually detect? | From the actual standard errors: Mens 0.95 pp, 0.26 pp, $0.41; Womens 0.91 pp, 0.23 pp, $0.37 |
+| Would a same-size repeat find the Womens spend effect? | 90% power if the true effect is $0.42; 25% if it is the $0.17 lower bound |
 | Mens vs Womens? | Mens is ahead by $0.35 per customer (0.03 to 0.66), p = 0.03, not corrected for multiple tests |
 | Did CUPED help? | Barely. It removed 0.04% of spend variance; regression on all covariates removed 0.25% |
 | How bad is peeking? | In simulated A/A tests, 10 looks gave 19.7% false positives. An O'Brien-Fleming boundary gave 4.9% |
@@ -60,7 +61,8 @@ is the same -$147. That is close to what mailing a random half would give up.
 
 "Mens to everyone" is $318 here and $298 above because this table uses half the data. The last row has the highest
 estimate, but its gain over the simple policy is not distinguishable from zero, and it fell behind in 14 of the 20
-other splits. The splits reuse the same customers, so they show how stable a result is and are not independent evidence.
+other splits. The 20 splits reuse the same
+customers, so 0 of 20 or 20 of 20 shows that a result is stable, not that it was confirmed 20 independent times.
 
 ### Sensitivity: Mens to everyone, profit per 1,000 customers
 

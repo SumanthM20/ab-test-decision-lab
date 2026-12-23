@@ -40,8 +40,10 @@ explained in plain English at the end.
 - **Why both:** the planning figure alone understates the smallest detectable Mens spend effect by about 23%.
 - **This is not post-hoc power.** It uses the observed variance, not the observed effect. Post-hoc power only restates
   the p-value.
-- **What could go wrong:** both figures use alpha 0.05 for one test. The strictest Holm step needs a larger effect. The
-  Womens spend effect ($0.42) is only a little above its MDE, so a repeat test could easily miss it.
+- **What could go wrong:** both figures use alpha 0.05 for one test. The strictest Holm step needs a larger effect.
+- **What a same-size repeat would find for Womens spend:** if the true effect is the $0.42 estimate, the repeat has 90%
+  power, so it would miss the effect about 1 time in 10. If the true effect is the $0.17 lower bound, power is only
+  25%. These are what-if figures for a future test, not extra evidence from this one.
 
 ## Main effects
 
@@ -145,7 +147,8 @@ explained in plain English at the end.
   0.017. Reporting only the first would have been a false claim.
 - **Tradeoff:** half the data trains and half tests, so both are noisier. Cross-fitting would use all the data but is
   harder to explain.
-- **What could go wrong:** the splits share customers, so "20 of 20" is about stability, not 20 separate experiments.
+- **What could go wrong:** the 20 splits reuse the same 64,000 customers. A result that holds in 20 out of 20 is stable
+  against how the data was divided, but it is not 20 independent confirmations. Only a new experiment could give those.
 
 ## Decision
 
@@ -154,7 +157,8 @@ explained in plain English at the end.
 - **Why:** profit comes from spend, and visits need not turn into purchases. The visit model is reported beside it.
 - **What happened:** both top-half policies made money but earned less than e-mailing everyone. The gap per 1,000
   customers was -$168 (-294 to -42) for the spend model and -$95 (-201 to 11) for the visit model. The median gap over 20
-  other splits was -$147 for both, so the visit model's better main split was mostly luck.
+  other splits was -$147 for both, so the visit model's better main split was mostly luck. Targeting trailed in all 20
+  splits, but they reuse the same customers (see 18), so that is not 20 independent confirmations.
 
 ### 20. Policies are compared only where they differ
 - **Why:** "top half" and "everyone" treat the top half the same, so that half adds no uncertainty to the comparison.

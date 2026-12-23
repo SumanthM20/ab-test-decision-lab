@@ -3,7 +3,7 @@ import pytest
 from scipy import stats
 from statsmodels.stats.power import NormalIndPower
 
-from src.design import mde, mde_from_se, sample_size, smd, srm_test
+from src.design import mde, mde_from_se, power_at, sample_size, smd, srm_test
 
 
 def test_srm_known_value():
@@ -37,6 +37,12 @@ def test_mde_from_se_matches_planning_only_when_variances_are_equal():
     n = 1000
     assert mde_from_se(np.sqrt(3.0**2 / n + 3.0**2 / n)) == pytest.approx(mde(3.0, n))
     assert mde_from_se(np.sqrt(3.0**2 / n + 5.0**2 / n)) > mde(3.0, n)
+
+
+def test_power_at_known_values():
+    assert power_at(0, 1) == pytest.approx(0.05)
+    assert power_at(1.959964, 1) == pytest.approx(0.50, abs=1e-3)
+    assert power_at(mde_from_se(0.13), 0.13) == pytest.approx(0.80, abs=1e-3)
 
 
 def test_power_is_80_percent_at_the_mde():

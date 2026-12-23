@@ -46,6 +46,12 @@ def mde_from_se(se: float, alpha: float = 0.05, power: float = 0.80) -> float:
     return z_sum(alpha, power) * se
 
 
+def power_at(effect: float, se: float, alpha: float = 0.05) -> float:
+    """Chance that a two-sided test with this standard error is significant if `effect` is the true effect."""
+    z = stats.norm.ppf(1 - alpha / 2)
+    return float(stats.norm.sf(z - effect / se) + stats.norm.cdf(-z - effect / se))
+
+
 def sample_size(sd: float, effect: float, alpha: float = 0.05, power: float = 0.80) -> int:
     """Customers needed per arm to detect `effect`. Inverse of mde()."""
     return int(np.ceil(2 * (z_sum(alpha, power) * sd / effect) ** 2))

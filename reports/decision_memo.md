@@ -36,6 +36,9 @@ half also buys more.
 | Top half, model of spend | $149 ($50 to $249) | $168 less ($42 to $294 less) | $147 less |
 | Top half, model of visits | $222 ($102 to $342) | $95 less ($201 less to $11 more) | $147 less |
 
+The 20 repeat checks divide up the same customers in different ways. They show the result is stable, but they are not
+20 independent confirmations.
+
 ## Risks
 - **Unsubscribes and list fatigue were not measured.** Two weeks of extra sales may also include purchases that
   customers would have made later anyway.
