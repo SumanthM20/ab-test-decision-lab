@@ -17,7 +17,10 @@ visits, purchases and spend for two weeks. The groups were the right size and lo
 
 Ranges are 95% confidence intervals. For one send to 64,000 customers, the Mens e-mail is worth about **$19,000**
 in profit, with a plausible range of $12,000 to $26,000. The Mens e-mail beat the Womens e-mail by $138 per 1,000
-customers ($13 to $263). That lead is likely real but its size is uncertain.
+customers ($13 to $263).
+
+**Mens against no e-mail is well supported. Mens against Womens is less certain.** If the true gap in sales is the $0.35
+per customer we measured, a repeat test of the same size would confirm it only 58% of the time.
 
 **The gain comes from more buyers, not bigger orders.** Buyers spent about $114 on average with no e-mail and $114 with
 the Mens e-mail.
@@ -26,18 +29,19 @@ the Mens e-mail.
 At a 40% margin the Mens e-mail pays for itself on average up to a cost of $0.31 per e-mail, and up to $0.19 at the
 cautious end of the range.
 
-## Why not target only the best customers?
-We trained two models to find customers who respond most, and tested them on customers they had not seen. Mailing only
-the top half was profitable, but earned less than e-mailing everyone, because e-mail costs almost nothing and the other
-half also buys more.
+## Why not target, or personalize?
+We compared four plans on all 64,000 customers, with the rules for judging them fixed in advance.
 
-| Profit per 1,000 customers | Compared with no e-mail | Compared with e-mailing everyone | Typical gap in 20 repeat checks |
-|---|---|---|---|
-| Top half, model of spend | $149 ($50 to $249) | $168 less ($42 to $294 less) | $147 less |
-| Top half, model of visits | $222 ($102 to $342) | $95 less ($201 less to $11 more) | $147 less |
+| Plan | Profit per 1,000 customers | Compared with Mens to everyone |
+|---|---|---|
+| **Mens e-mail to everyone** | **$295 ($181 to $408)** | |
+| Womens e-mail to womens-only buyers, Mens to the rest | $298 ($184 to $411) | $3 more ($71 less to $76 more) |
+| A model picks each customer's e-mail | $256 ($144 to $367) | $39 less ($122 less to $44 more) |
+| Womens e-mail to everyone | $157 ($55 to $260) | $137 less ($12 to $263 less) |
 
-The 20 repeat checks divide up the same customers in different ways. They show the result is stable, but they are not
-20 independent confirmations.
+**Nothing was shown to beat the simplest plan.** Smaller gains could still exist; this test could reliably find only gains
+of about $115 or more. Mailing only a model's top half was profitable but earned $158 to $180 less. If an e-mail really
+costs more than about $0.30 once unsubscribes are counted, our best estimate favors sending nothing over targeting.
 
 ## Risks
 - **Unsubscribes and list fatigue were not measured.** Two weeks of extra sales may also include purchases that

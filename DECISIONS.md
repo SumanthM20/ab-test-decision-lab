@@ -99,6 +99,8 @@ explained in plain English at the end.
   are reported and agree here.
 - **Tradeoff:** Holm treats the metrics as unrelated, although visit, conversion and spend move together. It is
   therefore somewhat conservative.
+- **Mens vs no e-mail is well supported; Mens vs Womens is less certain.** A same-size repeat would confirm Mens over
+  Womens on spend only 58% of the time if the true gap is the $0.35 estimate. For Mens vs no e-mail that figure is over 99%.
 - **Mens vs Womens is outside the family.** Its spend p-value is 0.030. As a seventh test in the family it would
   still pass at 0.030, because Holm leaves the largest p-value unmultiplied. Under Bonferroni it would not (0.21).
 
@@ -248,6 +250,33 @@ them.
   Since the covariates explain very little of spend, expect only a small gain.
 - **Main weakness:** the CIs leave out retraining variation (see above), and training sets overlap between folds.
 
+### 25. Result of the second round: no win
+The analysis ran once, as planned, with no changes and no bug fixes. The code was tested on simulated data and committed
+before it touched the real outcomes.
+
+| Challenger | vs Mens to everyone, per 1,000 customers | Holm p | Win? |
+|---|---|---|---|
+| Best e-mail per customer (model) | -$39 (-122 to 44) | 0.71 | No |
+| Simple rule | +$3 (-71 to 76) | 0.94 | No |
+
+- **Decision:** Mens to everyone stands. The challengers were not shown to be better. They were not shown to be equal
+  either: the intervals still allow a gain or loss of about $70 for the rule.
+- **The simple rule landed where the earlier segment results said it would** (+$3). Womens-only buyers spend about the same
+  extra with either e-mail, so switching them changes little.
+- **Seeds:** over ten other fold seeds the model's gap ranged from -$50 to +$47 (median -$16), and the rule's from +$2 to
+  +$4. The model's sign depends on how it happened to be trained, with a swing of about $98 from lowest to highest. The CI
+  leaves this out, so the true uncertainty about "use a model" is wider than shown. Picking the best seed would have
+  produced a false story, which is why the seed was fixed first.
+- **AIPW gained little precision,** as expected: the standard error for Mens to everyone is $58.0, against $58.1 from the
+  plain difference in means.
+- **Cost curve:** Mens to everyone breaks even at $0.30 per e-mail (0.19 to 0.42) with AIPW, and at $0.31 with the plain
+  difference in means used in decision 21. The top halves break even at $0.28
+  (0.11 to 0.46, spend model) and $0.24 (0.06 to 0.42, visit model). They overtake Mens to everyone at $0.33 (0.18 to 0.47)
+  and $0.37 (0.24 to 0.50), when all of them already lose money. By point estimate the best choice switches straight from
+  "everyone" to "no one". The intervals are wide, so the exact switch point is uncertain.
+- **Relation to the first round:** decisions 18 to 22 describe the earlier single-split analysis, kept in
+  `reports/decision_policies.csv`. This round uses all customers and is the one to quote.
+
 ## Results in plain English
 
 - **The test was fair.** Groups were equal in size and similar before the e-mail.
@@ -268,3 +297,5 @@ them.
   change the decision.
 - **Mail everyone.** An e-mail costs a cent, and the average customer returns about 31 cents of margin. Skipping
   anyone needs strong evidence that they do not respond, and we have none.
+- **Smarter policies did not beat the simple one.** In a planned comparison, neither a model nor a purchase-history rule was
+  shown to earn more than sending the Mens e-mail to everyone.

@@ -5,8 +5,8 @@ randomized experiment on 64,000 customers and ends with a recommendation in doll
 
 **Result: ship the Mens e-mail to everyone.** It raised spend by **$0.77 per customer** over two weeks (95% CI $0.49
 to $1.05). At an assumed 40% margin and $0.01 per e-mail, that is **$298 of incremental profit per 1,000 customers**
-(95% CI $184 to $412). Targeting only the top half chosen by an uplift model was also profitable, but earned less than
-mailing everyone. The margin and cost are my assumptions, because the dataset contains neither.
+(95% CI $184 to $412). Neither an uplift model nor a simple purchase-history rule was shown to do better, and mailing only
+the model's top half earned less. The margin and cost are my assumptions, because the dataset contains neither.
 
 ![Profit by policy](reports/figures/06_profit_by_policy.png)
 
@@ -43,26 +43,39 @@ descriptive, because the e-mail affects who buys.
 | Do segments differ? | None of the 16 pre-specified interaction tests survives correction (smallest Holm p = 0.28) |
 | Can a model find better targets? | Not for Mens spend: Qini -0.009 (-0.128 to 0.100). For Womens visits, yes: 0.0067 (0.0041 to 0.0094) |
 
+**Mens vs no e-mail is well supported. Mens vs Womens is less certain.** A same-size repeat would confirm Mens over Womens on spend only 58% of the
+time, even if the true gap is the $0.35 estimate.
+
 ### Policies in dollars
-Held-out half of the customers, profit per 1,000 customers.
+Can a smarter policy beat Mens to everyone? I wrote the policies, model, folds and win criteria in
+[DECISIONS.md](DECISIONS.md) (section 24) and committed them before running this once. All 64,000 customers are scored
+out of fold (5-fold cross-fitting), and profit is estimated with a doubly robust estimator (AIPW).
 
-| Policy | vs no e-mail (95% CI) | Median of 20 other splits | vs Mens to everyone (95% CI) | Median of 20 other splits | Splits ahead |
-|---|---|---|---|---|---|
-| **Mens to everyone** | **$318 (157 to 478)** | $297 | | | |
-| Womens to everyone | $157 (16 to 298) | $146 | -$161 (-341 to 20) | -$157 | 0 of 20 |
-| Mens to top 50%, spend model (primary) | $149 (50 to 249) | $154 | -$168 (-294 to -42) | -$147 | 0 of 20 |
-| Mens to top 50%, visit model | $222 (102 to 342) | $140 | -$95 (-201 to 11) | -$147 | 0 of 20 |
-| Best e-mail per customer, spend model | $297 (137 to 457) | $269 | -$22 (-133 to 89) | -$35 | 7 of 20 |
-| Best e-mail per customer, visit model | $358 (193 to 523) | $290 | +$42 (-38 to 122) | -$8 | 6 of 20 |
+| Policy | Profit per 1,000 vs no e-mail (95% CI) | vs Mens to everyone (95% CI) | Holm p | Win? |
+|---|---|---|---|---|
+| **Mens to everyone** | **$295 (181 to 408)** | | | |
+| Simple rule: Womens e-mail to womens-only buyers, Mens to the rest | $298 (184 to 411) | +$3 (-71 to 76) | 0.94 | No |
+| Best e-mail per customer (spend model) | $256 (144 to 367) | -$39 (-122 to 44) | 0.71 | No |
+| Womens to everyone (reference) | $157 (55 to 260) | -$137 (-263 to -12) | | |
+| Mens to top half, spend model (cost curve only) | $137 (49 to 224) | -$158 (-231 to -85) | | |
+| Mens to top half, visit model (cost curve only) | $115 (23 to 207) | -$180 (-247 to -113) | | |
 
-**Both top-half policies made money, but earned less than e-mailing everyone.** For the spend model the interval for the
-gap excludes zero. For the visit model it just includes zero in the main split, but its median gap over the other splits
-is the same -$147. That is close to what mailing a random half would give up.
+**Neither challenger beat Mens to everyone, so the recommendation stands.** This means "not shown to be better", not
+"equal": the test could only find a gain of roughly $115 or more reliably. Mens to everyone is $295 here and $298 above
+because the estimators differ slightly.
 
-"Mens to everyone" is $318 here and $298 above because this table uses half the data. The last row has the highest
-estimate, but its gain over the simple policy is not distinguishable from zero, and it fell behind in 14 of the 20
-other splits. The 20 splits reuse the same
-customers, so 0 of 20 or 20 of 20 shows that a result is stable, not that it was confirmed 20 independent times.
+- **Exploratory.** Earlier rounds had already used these customers, so even a win would only have justified a new test.
+- **What the CIs cover.** The model result is the average of five fitted policies, not one final model. The CIs treat
+  those policies as fixed and leave out variation from retraining.
+- **Retraining matters here.** Over ten other fold seeds the model's gap ranged from -$50 to +$47 (median -$16). The simple
+  rule stayed between +$2 and +$4, since it needs no model to choose. All seeds reuse the same customers, so they show
+  stability and are not independent confirmations.
+
+**What if e-mails cost more?** Mens to everyone breaks even at $0.30 per e-mail (95% CI 0.19 to 0.42). The top-half
+policies overtake it only at $0.33 and $0.37, where every option already earns less than sending nothing. By point
+estimate, targeting is not the best choice at any cost from $0.01 to $0.50.
+
+![Cost curve](reports/figures/07_cost_curve.png)
 
 ### Sensitivity: Mens to everyone, profit per 1,000 customers
 
@@ -99,6 +112,7 @@ customers, so 0 of 20 or 20 of 20 shows that a result is stable, not that it was
 5. **Peeking:** A/A simulation on real control customers, and a group-sequential boundary.
 6. **Who responds:** interaction tests on segments fixed in advance, then a T-learner judged on held-out customers.
 7. **Decision:** profit per 1,000 customers for each policy, with intervals and a sensitivity grid.
+8. **Second targeting round:** one pre-planned comparison with cross-fitting and AIPW, and profit by cost per e-mail.
 
 ## Limitations
 
@@ -125,7 +139,7 @@ python tasks.py notebook   # re-execute notebooks/walkthrough.ipynb
 
 ```
 config/      analysis.yaml (statistical choices), costs.yaml (money assumptions)
-src/         data, design, effects, peeking, uplift, decision, figures
+src/         data, design, effects, peeking, uplift, decision, targeting, figures
 tests/       known values, published tables, and simulations with a known effect
 reports/     decision_memo.md, result tables (CSV), figures/
 notebooks/   walkthrough.ipynb
