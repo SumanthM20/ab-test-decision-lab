@@ -1,0 +1,2 @@
+policy,baseline,profit,se,ci_low,ci_high,p_value
+Best e-mail per customer (model),Simple rule (past purchases),-41.854447372267956,41.26749225678195,-122.73724592784613,39.02835118331022,0.3104762686013457

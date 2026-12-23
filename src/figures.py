@@ -1,6 +1,7 @@
 """Draw every figure from the CSVs in reports/, so figures can never disagree with the tables."""
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 from matplotlib.ticker import PercentFormatter
 
@@ -136,27 +137,53 @@ def qini() -> None:
 
 
 def policies() -> None:
-    df = read("decision_policies").iloc[::-1].reset_index(drop=True)
+    df = read("targeting").iloc[::-1].reset_index(drop=True)
     fig, ax = plt.subplots(figsize=(9, 3.9))
     for y, r in df.iterrows():
-        color = MENS if r["policy"] == "Mens e-mail to everyone" else "#8c8c8c"
+        color = MENS if r["policy"] == "Mens to everyone" else "#8c8c8c"
         interval(ax, r["vs_none_profit"], r["vs_none_ci_low"], r["vs_none_ci_high"], y, color)
         ax.annotate(f"${r['vs_none_profit']:.0f}", (r["vs_none_profit"], y), (0, 8), textcoords="offset points",
                     ha="center", fontsize=9)
     ax.axvline(0, color=MUTED, lw=1)
     ax.annotate("No e-mail", (0, len(df) - 0.45), (4, 0), textcoords="offset points", color=MUTED, fontsize=9)
     ax.set(yticks=range(len(df)), ylim=(-0.5, len(df) - 0.1),
-           xlabel="Profit per 1,000 customers vs no e-mail, dollars, 95% CI\n(held-out half of the main split)")
+           xlabel="Profit per 1,000 customers vs no e-mail, dollars, 95% CI\n(all 64,000 customers, 5-fold cross-fit)")
     ax.set_yticklabels(df["policy"], color=INK)
     ax.grid(axis="x", color=GRID)
-    save(fig, "06_profit_by_policy", "Targeting the top half was profitable, but earned less than e-mailing everyone")
+    save(fig, "06_profit_by_policy", "No policy was shown to beat sending the Mens e-mail to everyone")
+
+
+def cost_curve() -> None:
+    curve, crossings = read("cost_curve"), read("cost_crossovers")
+    fig, ax = plt.subplots(figsize=(9, 4.6))
+    colors = {"Mens to everyone": MENS, "Mens to top half (spend model)": WOMENS,
+              "Mens to top half (visit model)": "#00b894"}
+    for name, color in colors.items():
+        c = curve[curve["policy"] == name]
+        if name == "Mens to everyone":
+            ax.fill_between(c["cost_per_email"], c["ci_low"], c["ci_high"], color=color, alpha=0.12, lw=0)
+        ax.plot(c["cost_per_email"], c["profit"], color=color, lw=2, label=name)
+    ax.axhline(0, color=MUTED, lw=1.5, ls="--", label="No e-mail")
+    for _, r in crossings.iterrows():
+        line = curve[curve["policy"] == r["policy"]]
+        y = np.interp(r["crossover_cost"], line["cost_per_email"], line["profit"])
+        ax.plot(r["crossover_cost"], y, "o", ms=8, mfc="white", mec=INK, mew=1.5, zorder=5)
+        above = r["other"] == "No e-mail"
+        ax.annotate(f"${r['crossover_cost']:.2f}", (r["crossover_cost"], y),
+                    {0.24: (-12, -16), 0.28: (-9, -18), 0.30: (10, 13)}.get(round(r["crossover_cost"], 2), (-6, -17)),
+                    textcoords="offset points", ha="center", fontsize=9, color=INK if above else MUTED)
+    ax.set(xlabel="Cost per e-mail, dollars (circles: two policies earn the same; shaded: 95% CI for Mens to everyone)",
+           ylabel="Profit per 1,000 customers vs no e-mail", xlim=(0, 0.51))
+    ax.grid(color=GRID)
+    ax.legend(loc="upper right")
+    save(fig, "07_cost_curve", "Best estimate: mail everyone up to about $0.30 per e-mail, then no one")
 
 
 def main() -> None:
     FIGURES.mkdir(parents=True, exist_ok=True)
-    for draw in (main_effects, variance_reduction, peeking, segments, qini, policies):
+    for draw in (main_effects, variance_reduction, peeking, segments, qini, policies, cost_curve):
         draw()
-    print(f"6 figures written to {FIGURES}")
+    print(f"7 figures written to {FIGURES}")
 
 
 if __name__ == "__main__":
