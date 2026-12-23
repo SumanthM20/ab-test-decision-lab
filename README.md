@@ -144,3 +144,8 @@ tests/       known values, published tables, and simulations with a known effect
 reports/     decision_memo.md, result tables (CSV), figures/
 notebooks/   walkthrough.ipynb
 ```
+
+## License
+
+The code is available under the [MIT License](LICENSE). The Hillstrom data is not covered by it: the data has no
+stated license and is not redistributed here.
