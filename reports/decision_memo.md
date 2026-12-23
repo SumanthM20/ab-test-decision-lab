@@ -39,6 +39,9 @@ We compared four plans on all 64,000 customers, with the rules for judging them 
 | A model picks each customer's e-mail | $256 ($144 to $367) | $39 less ($122 less to $44 more) |
 | Womens e-mail to everyone | $157 ($55 to $260) | $137 less ($12 to $263 less) |
 
+The Mens figure is $295 here and $298 above because the two tables use slightly different estimation methods; the
+difference does not matter.
+
 **Nothing was shown to beat the simplest plan.** Smaller gains could still exist; this test could reliably find only gains
 of about $115 or more. Mailing only a model's top half was profitable but earned $158 to $180 less. If an e-mail really
 costs more than about $0.30 once unsubscribes are counted, our best estimate favors sending nothing over targeting.
