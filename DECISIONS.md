@@ -182,6 +182,72 @@ explained in plain English at the end.
   with the tables. Tests use a synthetic dataset, so CI needs no download.
 - **Tradeoff:** numbers in the README and memo are typed by hand and must be checked after a rerun.
 
+## Targeting, second round: plan written before running
+
+**Status: approved, committed before any code was written or run.**
+
+**This round is exploratory.** We have already seen results on these same customers: 21 random splits, effects by past
+purchases, and earlier versions of the model policy (the spend model trailed Mens to everyone by $22 per 1,000 customers
+in the main split, with a median of -$35 over 20 others). Fixing the plan now limits new choices, but cannot undo what
+we have seen. A win would justify a new experiment, not a launch.
+
+### 24. One round, with every choice fixed in advance
+
+| Choice | Plan |
+|---|---|
+| Benchmark | Mens to everyone |
+| Challenger 1: model | Each customer gets whichever e-mail, Mens or Womens, has the higher predicted spend |
+| Challenger 2: simple rule | Womens e-mail to customers who bought only womens goods in the past year, Mens to the rest |
+| Reference only | Womens to everyone, and no e-mail. Reported with CIs but not candidates for a win |
+| Model | The existing T-learner on spend: same features, same settings, no tuning |
+| Folds | 5, stratified by arm, seed 20080320 (already the project seed in `config/analysis.yaml`) |
+| Metric | Profit per 1,000 customers minus Mens to everyone, at $0.01 per e-mail and 40% margin |
+| Estimator | Doubly robust (AIPW) with the known 1/3 assignment probabilities, on all 64,000 customers |
+| Interval | 95%, from the standard error of the per-customer differences |
+
+**What counts as a win.** Both must hold for a challenger:
+1. the 95% CI of its profit difference against Mens to everyone is entirely above zero; and
+2. its Holm-adjusted two-sided p-value, across the two challengers, is below 0.05.
+
+In practice the stronger challenger needs p < 0.025, and the other then needs p < 0.05.
+
+- **If neither wins,** the recommendation stays Mens to everyone. That would mean "not shown to be better", not "shown to
+  be equal".
+- **If both win,** prefer the simple rule, unless the 95% CI of model minus rule is entirely above zero. A rule needs no
+  model to maintain.
+
+**What exactly is being evaluated.** Five folds give five fitted models, so five slightly different policies. The estimate
+is the average profit of those five fitted policies, each on the customers it did not see. It is not the profit of one
+final model. The CIs treat the five policies as fixed, so they do not include variation from retraining.
+
+**Other seeds.** Ten more fold seeds (20080321 to 20080330) show how much the numbers move. They are reported as a range
+and never change the verdict. They reuse the same customers, so they are not independent confirmations. Because each
+seed retrains the models on different folds, the range also gives a rough view of how much retraining matters.
+
+**Cost curve (descriptive, no win test).** Profit at 40% margin for costs from $0.01 to $0.50 per e-mail, for Mens to
+everyone, Mens to the top half by the spend model, Mens to the top half by the visit model, and no e-mail. The top half is
+taken within each fold, because each fold is scored by a different model. Crossover costs are marked with 95% CIs.
+
+**Can this round find a win?** Probably only a large one. From results already in hand, the simple rule's difference has a
+standard error of about $37 per 1,000 customers, so it needs a true gain of about $115 for 80% power at the stricter Holm
+step. Its gain implied by the earlier segment results is about $3. The likely outcome is therefore "no win".
+
+**Rules for ourselves.** No new models, features, settings, segments or win criteria after seeing results. A coding bug may
+be fixed, and any fix made after the first run will be listed here.
+
+**Tests, on simulated data where the best policy is known:** AIPW recovers the true profit, even when its outcome model is
+wrong; its 95% CIs cover the truth about 95% of the time; a policy that is truly better is declared a win; when Mens to
+everyone is truly best, no challenger wins beyond the allowed error rate; and no customer is scored by a model trained on
+them.
+
+**Alternatives considered**
+- **Visit model as the challenger:** it had the better earlier point estimate, so picking it now would be choosing on
+  results already seen. Profit depends on spend, which was already the primary model.
+- **Letting the model choose "no e-mail":** at $0.01 per e-mail this would mostly act on prediction noise.
+- **Plain difference in means instead of AIPW:** also unbiased here. AIPW uses the outcome models to remove some noise.
+  Since the covariates explain very little of spend, expect only a small gain.
+- **Main weakness:** the CIs leave out retraining variation (see above), and training sets overlap between folds.
+
 ## Results in plain English
 
 - **The test was fair.** Groups were equal in size and similar before the e-mail.
