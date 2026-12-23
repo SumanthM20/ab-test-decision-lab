@@ -55,19 +55,25 @@ def features(df: pd.DataFrame) -> pd.DataFrame:
     return pd.get_dummies(df[COVARIATES], dtype=float)
 
 
-def t_learner_scores(train: pd.DataFrame, test: pd.DataFrame, seed: int) -> np.ndarray:
-    """One model per arm; uplift = predicted outcome if e-mailed minus predicted outcome if not.
+def arm_predictions(train: pd.DataFrame, test: pd.DataFrame, outcome: str, seed: int) -> dict[str, np.ndarray]:
+    """Predicted outcome for every test customer under each arm, from one model per arm.
 
     Shallow, slow-learning trees with large leaves: each arm has only about 60 to 130 buyers in the training half.
     """
-    x_train, x_test, columns = features(train), features(test), []
+    x_train, x_test, predicted = features(train), features(test), {}
+    for arm in ["control", *TREATMENTS]:
+        rows = (train["arm"] == arm).to_numpy()
+        model = HistGradientBoostingRegressor(max_depth=3, learning_rate=0.05, max_iter=100,
+                                              min_samples_leaf=200, early_stopping=False, random_state=seed)
+        predicted[arm] = model.fit(x_train[rows], train.loc[rows, outcome]).predict(x_test)
+    return predicted
+
+
+def t_learner_scores(train: pd.DataFrame, test: pd.DataFrame, seed: int) -> np.ndarray:
+    """Uplift = predicted outcome if e-mailed minus predicted outcome if not."""
+    columns = []
     for outcome in OUTCOMES:
-        predicted = {}
-        for arm in ["control", *TREATMENTS]:
-            rows = (train["arm"] == arm).to_numpy()
-            model = HistGradientBoostingRegressor(max_depth=3, learning_rate=0.05, max_iter=100,
-                                                  min_samples_leaf=200, early_stopping=False, random_state=seed)
-            predicted[arm] = model.fit(x_train[rows], train.loc[rows, outcome]).predict(x_test)
+        predicted = arm_predictions(train, test, outcome, seed)
         columns += [predicted[arm] - predicted["control"] for arm in TREATMENTS]
     return np.column_stack(columns)  # same order as SCORE_NAMES
 

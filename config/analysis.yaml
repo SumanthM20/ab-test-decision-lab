@@ -21,3 +21,7 @@ uplift:
   test_size: 0.5
   target_fraction: 0.5    # "top segment" policy: email the top half by predicted uplift
   repeats: 20             # extra random splits, to show how much results move
+
+targeting:                # second round; the plan is in DECISIONS.md, section 24
+  folds: 5                # the fold seed is `seed` above
+  stability_seeds: 10     # seed+1 ... seed+10, never used to choose a result
